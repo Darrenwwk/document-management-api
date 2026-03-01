@@ -1,0 +1,37 @@
+enum DocumentType {
+    FOLDER
+    FILE
+}
+
+model Document {
+    id        Int          @id @default(autoincrement())
+    refId     String       @unique @default(uuid()) @map("ref_id")
+    type      DocumentType
+    name      String
+    parentId  Int?         @map("parent_id")
+    createdBy String       @map("created_by")
+    createdAt DateTime     @default(now()) @map("created_at")
+    updatedAt DateTime     @updatedAt @map("updated_at")
+    deletedAt DateTime?    @map("deleted_at")
+    parent    Document?    @relation("nodeToChildren", fields: [parentId], references: [id], onDelete: Cascade)
+    children  Document[]   @relation("nodeToChildren")
+    file      File?
+
+    @@index([parentId], map: "idx_parent_id")
+    @@index([name], map: "idx_name")
+    @@map("documents")
+}
+
+model File {
+    id          Int      @id @default(autoincrement())
+    refId       String   @unique @default(uuid()) @map("ref_id")
+    documentId  Int      @unique @map("document_id")
+    mimeType    String?  @map("mime_type")
+    storagePath String?  @map("storage_path")
+    fileSize    Int?     @map("file_size")
+    createdAt   DateTime @default(now()) @map("created_at")
+    updatedAt   DateTime @updatedAt @map("updated_at")
+    document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+    @@map("files")
+}
